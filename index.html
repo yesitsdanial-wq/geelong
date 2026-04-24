@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geelong Premium Network</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, Arial;
+  color: #fff;
+  max-width: 430px;
+  margin: auto;
+  min-height: 100vh;
+}
+
+/* LOADING SCREEN */
+#loadingScreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0e27 0%, #1a1f4b 50%, #000000 100%),
+              linear-gradient(90deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.4) 100%);
+  background-size: 100% 100%, 100% 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeOut 0.5s ease-in-out 4.5s forwards;
+  overflow: hidden;
+}
+
+#loadingScreen::before {
+  content: '';
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(250, 204, 21, 0.05) 0%, transparent 50%);
+  animation: drift 20s linear infinite;
+}
+
+#loadingScreen::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.8) 100%);
+  z-index: 1;
+}
+
+@keyframes drift {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(50px, -50px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.loadingContent {
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.smiley {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 20px;
+  filter: drop-shadow(0 0 20px rgba(250, 204, 21, 0.9)) drop-shadow(0 0 40px rgba(37, 99, 235, 0.5));
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.loadingText {
+  font-size: 20px;
+  margin-bottom: 10px;
+  font-weight: bold;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.poweredBy {
+  font-size: 16px;
+  color: #facc15;
+  margin-bottom: 40px;
+  font-weight: 600;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.progressBar {
+  width: 220px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 30px;
+  border: 1px solid rgba(250, 204, 21, 0.3);
+}
+
+.progress {
+  height: 100%;
+  background: linear-gradient(90deg, #facc15, #fbbf24, #f59e0b);
+  animation: loadProgress 5s ease-in-out forwards;
+  box-shadow: 0 0 10px #facc15;
+}
+
+@keyframes loadProgress {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+/* BUILDING SILHOUETTES FOR LOADING */
+.buildings {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 250px;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+.building {
+  position: absolute;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  border-top: 2px solid rgba(250, 204, 21, 0.3);
+}
+
+.building::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    linear-gradient(90deg, transparent 48%, rgba(250, 204, 21, 0.4) 48%, rgba(250, 204, 21, 0.4) 52%, transparent 52%),
+    linear-gradient(180deg, transparent 48%, rgba(250, 204, 21, 0.3) 48%, rgba(250, 204, 21, 0.3) 52%, transparent 52%);
+  background-size: 30px 35px;
+}
+
+.b1 { left: 5%; width: 80px; height: 180px; }
+.b2 { left: 18%; width: 100px; height: 220px; }
+.b3 { left: 35%; width: 90px; height: 200px; }
+.b4 { left: 52%; width: 110px; height: 240px; }
+.b5 { left: 70%; width: 95px; height: 210px; }
+.b6 { right: 5%; width: 85px; height: 190px; }
+
+/* LOGIN SCREEN */
+#loginScreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0e27 0%, #1a1f4b 50%, #000000 100%),
+              linear-gradient(90deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.3) 100%);
+  background-size: 100% 100%, 100% 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s, visibility 0.5s;
+  overflow: hidden;
+}
+
+#loginScreen::before {
+  content: '';
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(250, 204, 21, 0.05) 0%, transparent 50%);
+  animation: drift 25s linear infinite;
+}
+
+#loginScreen::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.8) 100%);
+  z-index: 1;
+}
+
+#loginScreen.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.loginContainer {
+  text-align: center;
+  width: 90%;
+  max-width: 400px;
+  background: rgba(30, 41, 59, 0.85);
+  padding: 40px 30px;
+  border-radius: 20px;
+  backdrop-filter: blur(15px);
+  border: 2px solid rgba(250, 204, 21, 0.25);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 2;
+}
+
+.loginLogo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.taxiIcon {
+  width: 50px;
+  height: 50px;
+  filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.9));
+}
+
+.loginTitle {
+  font-size: 24px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.loginSubtitle {
+  font-size: 14px;
+  color: #facc15;
+}
+
+.loginForm {
+  margin-top: 40px;
+}
+
+.loginLabel {
+  font-size: 16px;
+  margin-bottom: 15px;
+  display: block;
+  color: #fff;
+  font-weight: 600;
+}
+
+#operatorId {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 2px solid #2563eb;
+  background: #1e293b;
+  color: #fff;
+  text-align: center;
+  letter-spacing: 3px;
+  margin-bottom: 15px;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+#operatorId::placeholder {
+  color: #64748b;
+}
+
+#operatorId:focus {
+  outline: none;
+  border-color: #facc15;
+  box-shadow: 0 0 15px rgba(250, 204, 21, 0.6);
+}
+
+#signInBtn {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #000;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 5px 15px rgba(250, 204, 21, 0.3);
+}
+
+#signInBtn:hover {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(250, 204, 21, 0.5);
+}
+
+#signInBtn:disabled {
+  background: #d1d5db;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.loginError {
+  color: #ef4444;
+  margin-top: 15px;
+  font-size: 14px;
+  display: none;
+  font-weight: 600;
+}
+
+.loginError.show {
+  display: block;
+  animation: shake 0.5s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.authorisedText {
+  margin-top: 30px;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+/* LOGIN BUILDINGS */
+.loginBuildings {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 250px;
+  z-index: 1;
+}
+
+.loginBuilding {
+  position: absolute;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  border-top: 2px solid rgba(250, 204, 21, 0.25);
+}
+
+.loginBuilding::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    linear-gradient(90deg, transparent 45%, rgba(250, 204, 21, 0.3) 45%, rgba(250, 204, 21, 0.3) 55%, transparent 55%),
+    linear-gradient(180deg, transparent 45%, rgba(250, 204, 21, 0.25) 45%, rgba(250, 204, 21, 0.25) 55%, transparent 55%);
+  background-size: 25px 30px;
+}
+
+.lb1 { left: 8%; width: 70px; height: 160px; }
+.lb2 { left: 22%; width: 95px; height: 210px; }
+.lb3 { left: 40%; width: 85px; height: 190px; }
+.lb4 { left: 58%; width: 100px; height: 220px; }
+.lb5 { left: 75%; width: 90px; height: 200px; }
+
+/* DISPATCH FORM */
+#dispatchForm {
+  background: linear-gradient(135deg, #0f172a, #111827);
+  min-height: 100vh;
+  padding: 20px 10px 10px 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s, visibility 0.5s;
+}
+
+#dispatchForm.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.logoutBtn {
+  position: sticky;
+  top: 10px;
+  right: 10px;
+  margin-left: auto;
+  width: fit-content;
+  padding: 10px 15px;
+  font-size: 12px;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  z-index: 500;
+  transition: all 0.3s;
+  margin-bottom: 10px;
+  box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+}
+
+.logoutBtn:hover {
+  background: #dc2626;
+  transform: scale(1.05);
+  box-shadow: 0 7px 20px rgba(239, 68, 68, 0.5);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 6px 0;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+}
+
+input:disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+button {
+  padding: 12px;
+  margin: 5px 3px;
+  font-size: 15px;
+  border-radius: 10px;
+  border: none;
+  background: #2563eb;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+}
+
+button:disabled {
+  background: #d1d5db;
+  color: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.glow {
+  background: #facc15 !important;
+  color: #000 !important;
+  box-shadow: 0 0 10px #facc15;
+}
+
+.section { margin-top: 10px; }
+
+h3 { margin: 6px 0; }
+
+.row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.row button { flex: 1; }
+
+.twoCol {
+  display: flex;
+  gap: 8px;
+}
+
+.twoCol input { flex: 1; }
+
+.threeCol {
+  display: flex;
+  gap: 6px;
+}
+
+.threeCol input { flex: 1; }
+
+.threeCol button { flex: 0.6; }
+
+.priceBox {
+  display:flex;
+  align-items:center;
+  background:#fff;
+  border-radius:10px;
+  padding:0 10px;
+}
+
+.priceBox span {
+  color:#000;
+  font-weight:bold;
+}
+
+.priceBox input {
+  border:none;
+  outline:none;
+  padding:12px;
+  color: #000;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loadingScreen">
+  <div class="buildings">
+    <div class="building b1"></div>
+    <div class="building b2"></div>
+    <div class="building b3"></div>
+    <div class="building b4"></div>
+    <div class="building b5"></div>
+    <div class="building b6"></div>
+  </div>
+
+  <div class="loadingContent">
+    <svg class="smiley" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="smilGrad">
+          <stop offset="0%" style="stop-color:#ffeb3b;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#fbbf24;stop-opacity:1" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="45" fill="url(#smilGrad)" stroke="#2563eb" stroke-width="2"/>
+      <circle cx="35" cy="40" r="5" fill="#000"/>
+      <circle cx="65" cy="40" r="5" fill="#000"/>
+      <path d="M 35 60 Q 50 70 65 60" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="loadingText">Smile you are at</div>
+    <div style="font-size: 16px; color: #facc15; font-weight: bold; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">Geelong Premium Network Dispatch</div>
+    <div class="poweredBy">Powered By - Danial Hassan</div>
+    <div class="progressBar">
+      <div class="progress"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="loginBuildings">
+    <div class="loginBuilding lb1"></div>
+    <div class="loginBuilding lb2"></div>
+    <div class="loginBuilding lb3"></div>
+    <div class="loginBuilding lb4"></div>
+    <div class="loginBuilding lb5"></div>
+  </div>
+
+  <div class="loginContainer">
+    <div class="loginLogo">
+      <svg class="taxiIcon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <text x="50" y="55" font-size="40" font-weight="bold" text-anchor="middle" fill="#facc15">🚕</text>
+      </svg>
+      <div>
+        <div class="loginTitle">Geelong Premium</div>
+        <div class="loginSubtitle">Network Dispatch System</div>
+      </div>
+    </div>
+
+    <div class="loginForm">
+      <label class="loginLabel">Operator Sign In</label>
+      <input type="text" id="operatorId" inputmode="numeric" placeholder="Enter Operator ID" maxlength="4">
+      <button id="signInBtn" onclick="handleLogin()">SIGN IN</button>
+      <div class="loginError" id="loginError">❌ Invalid Operator ID. Please try again.</div>
+      <div class="authorisedText">🔒 Authorised Operators Only</div>
+    </div>
+  </div>
+</div>
+
+<!-- DISPATCH FORM -->
+<div id="dispatchForm">
+  <button class="logoutBtn" onclick="handleLogout()">🚪 Logout</button>
+
+  <h2>🚖 GEELONG PREMIUM NETWORK</h2>
+
+  <!-- NAME + PHONE -->
+  <div class="twoCol">
+    <input id="name" placeholder="Passenger Name">
+    <input id="phone" type="tel" inputmode="numeric" placeholder="Phone Number">
+  </div>
+
+  <!-- PICKUP + DROP -->
+  <div class="twoCol">
+    <input id="pickup" placeholder="Pickup Location">
+    <input id="drop" placeholder="Drop Location">
+  </div>
+
+  <input id="passengers" type="tel" inputmode="numeric" placeholder="Passengers">
+
+  <!-- PICKUP TIME -->
+  <div class="section">
+  <h3>Pickup Time</h3>
+  <div class="row">
+    <button id="quickBtn" onclick="setTime('Quick')">Quick</button>
+    <button id="readyBtn" onclick="setTime('Ready Now')">Ready Now</button>
+    <button id="laterBtn" onclick="setTime('Later')">Later</button>
+  </div>
+
+  <div class="threeCol">
+    <input id="date" type="date" disabled>
+    <input id="time" type="text" inputmode="numeric" placeholder="HH:MM" maxlength="5" disabled>
+    <button id="amBtn" onclick="setAMPM('AM')" disabled>AM</button>
+    <button id="pmBtn" onclick="setAMPM('PM')" disabled>PM</button>
+  </div>
+
+  <div id="timeSelected">Selected: None</div>
+  </div>
+
+  <!-- VEHICLE -->
+  <div class="section">
+  <h3>Vehicle</h3>
+  <div class="row">
+    <button id="sedanBtn" onclick="setVehicle('Sedan')">Sedan</button>
+    <button id="suvBtn" onclick="setVehicle('SUV')">SUV</button>
+    <button id="luxBtn" onclick="setVehicle('Luxury')">Luxury</button>
+    <button id="maxiBtn" onclick="setVehicle('MAXI')">MAXI</button>
+  </div>
+  <div id="vehicleSelected">Selected: None</div>
+  </div>
+
+  <!-- PAYMENT -->
+  <div class="section">
+  <h3>Payment</h3>
+  <div class="row">
+    <button id="cabBtn" onclick="togglePayment('Cabcharge')">Cabcharge</button>
+    <button id="cardBtn" onclick="togglePayment('Debit/Credit')">Debit/Credit</button>
+    <button id="mptpBtn" onclick="togglePayment('MPTP')">MPTP</button>
+    <button id="cashBtn" onclick="togglePayment('Cash')">Cash</button>
+  </div>
+  <div id="paymentSelected">Selected: None</div>
+  </div>
+
+  <!-- PRICE -->
+  <div class="section">
+  <h3>Price</h3>
+  <div class="row">
+    <button id="meterBtn" onclick="setPriceType('Meter Fare')">Meter Fare</button>
+    <button id="setBtn" onclick="setPriceType('Set Price')">Set Price</button>
+  </div>
+
+  <div class="priceBox">
+    <span>$</span>
+    <input id="price" type="tel" inputmode="numeric" placeholder="Enter amount">
+  </div>
+
+  <div id="priceSelected">Selected: None</div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="section">
+  <button style="width:100%; background:#10b981;" onclick="dispatch()">🚖 DISPATCH</button>
+
+  <div style="display:flex; gap:8px;">
+    <button style="flex:1;" onclick="sendConfirmation()">📩 Send Confirmation</button>
+    <button style="flex:1;" onclick="loadLastJob()">Last Job</button>
+  </div>
+  </div>
+</div>
+
+<script>
+
+const APPROVED_IDS = ["2474", "2814", "3006", "2938", "1111", "2222"];
+
+let jobCount = localStorage.getItem("jobCount");
+jobCount = jobCount ? parseInt(jobCount) : 1000;
+
+let selectedVehicle="None";
+let selectedTime="None";
+let selectedAMPM="None";
+let paymentArray=[];
+let priceType="None";
+
+/* LOADING SCREEN - Auto transition */
+setTimeout(() => {
+  document.getElementById("loadingScreen").style.display = "none";
+  document.getElementById("loginScreen").classList.add("active");
+}, 5000);
+
+/* LOGIN HANDLER */
+function handleLogin() {
+  const operatorId = document.getElementById("operatorId").value.trim();
+  const errorMsg = document.getElementById("loginError");
+  
+  if (APPROVED_IDS.includes(operatorId)) {
+    errorMsg.classList.remove("show");
+    localStorage.setItem("currentOperator", operatorId);
+    
+    document.getElementById("loginScreen").classList.remove("active");
+    document.getElementById("dispatchForm").classList.add("active");
+    
+    document.getElementById("operatorId").value = "";
+  } else {
+    errorMsg.classList.add("show");
+    document.getElementById("operatorId").value = "";
+  }
+}
+
+/* ALLOW ENTER KEY FOR LOGIN */
+document.addEventListener("DOMContentLoaded", function() {
+  document.getElementById("operatorId").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") handleLogin();
+  });
+});
+
+/* LOGOUT HANDLER */
+function handleLogout() {
+  document.getElementById("dispatchForm").classList.remove("active");
+  document.getElementById("loginScreen").classList.add("active");
+  
+  localStorage.removeItem("currentOperator");
+  
+  // Clear form
+  document.getElementById("name").value = "";
+  document.getElementById("phone").value = "";
+  document.getElementById("pickup").value = "";
+  document.getElementById("drop").value = "";
+  document.getElementById("passengers").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("date").value = "";
+  document.getElementById("time").value = "";
+  
+  selectedVehicle = "None";
+  selectedTime = "None";
+  selectedAMPM = "None";
+  paymentArray = [];
+  priceType = "None";
+  
+  document.getElementById("operatorId").value = "";
+  document.getElementById("operatorId").focus();
+}
+
+/* TITLE CASE FUNCTION */
+function titleCase(str){
+  return str
+    .toLowerCase()
+    .split(' ')
+    .filter(w=>w)
+    .map(w=>w.charAt(0).toUpperCase()+w.slice(1))
+    .join(' ');
+}
+
+/* TIME INPUT FORMATTER */
+document.getElementById("time").addEventListener("input", function(e){
+  let value = e.target.value.replace(/[^0-9]/g, "");
+  
+  if(value.length > 4) value = value.slice(0, 4);
+  
+  if(value.length <= 2){
+    e.target.value = value;
+  } else {
+    e.target.value = value.slice(0, 2) + ":" + value.slice(2);
+  }
+  
+  updateTimeDisplay();
+});
+
+/* TIME */
+function setTime(t){
+  selectedTime=t;
+
+  ["quickBtn","readyBtn","laterBtn"].forEach(id=>{
+    document.getElementById(id).classList.remove("glow");
+  });
+
+  if(t==="Quick") quickBtn.classList.add("glow");
+  if(t==="Ready Now") readyBtn.classList.add("glow");
+  if(t==="Later") laterBtn.classList.add("glow");
+
+  let isLater = t === "Later";
+  document.getElementById("date").disabled = !isLater;
+  document.getElementById("time").disabled = !isLater;
+  document.getElementById("amBtn").disabled = !isLater;
+  document.getElementById("pmBtn").disabled = !isLater;
+
+  if(!isLater){
+    document.getElementById("date").value = "";
+    document.getElementById("time").value = "";
+    selectedAMPM = "None";
+    document.getElementById("amBtn").classList.remove("glow");
+    document.getElementById("pmBtn").classList.remove("glow");
+  }
+
+  timeSelected.innerText="Selected: "+t;
+}
+
+/* AM/PM */
+function setAMPM(period){
+  selectedAMPM=period;
+
+  amBtn.classList.remove("glow");
+  pmBtn.classList.remove("glow");
+
+  if(period==="AM") amBtn.classList.add("glow");
+  if(period==="PM") pmBtn.classList.add("glow");
+
+  updateTimeDisplay();
+}
+
+function updateTimeDisplay(){
+  let date=document.getElementById("date").value;
+  let time=document.getElementById("time").value;
+  let display="Selected: "+selectedTime;
+  
+  if(date) display+=" | Date: "+date;
+  if(time) display+=" | Time: "+time;
+  if(selectedAMPM!=="None") display+=" "+selectedAMPM;
+
+  timeSelected.innerText=display;
+}
+
+document.getElementById("date").addEventListener("change", updateTimeDisplay);
+document.getElementById("time").addEventListener("change", updateTimeDisplay);
+
+/* VEHICLE */
+function setVehicle(v){
+  selectedVehicle=v;
+
+  ["sedanBtn","suvBtn","luxBtn","maxiBtn"].forEach(id=>{
+    document.getElementById(id).classList.remove("glow");
+  });
+
+  if(v==="Sedan") sedanBtn.classList.add("glow");
+  if(v==="SUV") suvBtn.classList.add("glow");
+  if(v==="Luxury") luxBtn.classList.add("glow");
+  if(v==="MAXI") maxiBtn.classList.add("glow");
+
+  vehicleSelected.innerText="Selected: "+v;
+}
+
+/* PAYMENT */
+function togglePayment(p){
+
+  let map={
+    "Cabcharge":"cabBtn",
+    "Debit/Credit":"cardBtn",
+    "MPTP":"mptpBtn",
+    "Cash":"cashBtn"
+  };
+
+  let btn=document.getElementById(map[p]);
+
+  if(paymentArray.includes(p)){
+    paymentArray=paymentArray.filter(x=>x!==p);
+    btn.classList.remove("glow");
+  } else {
+    if(paymentArray.length<2){
+      paymentArray.push(p);
+      btn.classList.add("glow");
+    } else {
+      alert("Max 2 payments");
+    }
+  }
+
+  paymentSelected.innerText=paymentArray.join(", ")||"None";
+}
+
+/* PRICE */
+function setPriceType(p){
+  priceType=p;
+
+  meterBtn.classList.remove("glow");
+  setBtn.classList.remove("glow");
+
+  if(p==="Meter Fare") meterBtn.classList.add("glow");
+  if(p==="Set Price") setBtn.classList.add("glow");
+
+  priceSelected.innerText="Selected: "+p;
+}
+
+/* DISPATCH */
+function dispatch(){
+
+  let name = titleCase(document.getElementById("name").value);
+  let phone=document.getElementById("phone").value;
+  let pickup=titleCase(document.getElementById("pickup").value);
+  let drop=titleCase(document.getElementById("drop").value);
+  let passengers=document.getElementById("passengers").value;
+  let date=document.getElementById("date").value;
+  let time=document.getElementById("time").value;
+  let price=document.getElementById("price").value;
+
+  let timeSection = selectedTime === "Later" && date && time
+    ? `🪧 *Pickup Time - ${selectedTime}*\n📅 *Date: ${date}*\n⏱️ *Time: ${time} ${selectedAMPM}*`
+    : `🪧 Pickup Time - ${selectedTime}`;
+
+  let message=
+`🚖 TAXI DISPATCH
+🆔 JOB-${jobCount}
+⏰ ${new Date().toLocaleString()}
+${timeSection}
+
+👤 ${name}
+📞 ${phone}
+
+🚗 ${selectedVehicle}
+💳 ${paymentArray.join(", ")}
+💲 ${priceType} ${price ? "$"+price : ""}
+👥 ${passengers}
+
+📍 Pickup: ${pickup}
+📍 Drop: ${drop}`;
+
+  navigator.clipboard.writeText(message);
+
+  localStorage.setItem("lastJob", JSON.stringify({
+    name, phone, pickup, drop, passengers,
+    vehicle:selectedVehicle,
+    payment:paymentArray,
+    time:selectedTime,
+    date,
+    timeInput:time,
+    ampm:selectedAMPM,
+    priceType,
+    price
+  }));
+
+  alert("Copied ✔");
+
+  jobCount++;
+  localStorage.setItem("jobCount", jobCount);
+
+  document.getElementById("date").value = "";
+  document.getElementById("time").value = "";
+  selectedAMPM = "None";
+  document.getElementById("amBtn").classList.remove("glow");
+  document.getElementById("pmBtn").classList.remove("glow");
+
+  window.open("https://chat.whatsapp.com/Fiu6m7Uvlcz0TN49jkV30D?mode=gi_t","_blank");
+}
+
+/* SMS */
+function sendConfirmation(){
+
+  let name=titleCase(document.getElementById("name").value);
+  let phone=document.getElementById("phone").value.replace(/\s+/g,'');
+  let pickup=titleCase(document.getElementById("pickup").value);
+  let drop=titleCase(document.getElementById("drop").value);
+
+  let msg=
+`Hi ${name},
+
+Your Taxi booking is Confirmed.
+
+Pick up Location - ${pickup}
+Drop Off Location - ${drop}
+
+Driver will contact you Shortly.
+
+Contact Us
+📞 0450 678 194
+🌏 www.book13geelongcabs.com.au`;
+
+  window.location.href="sms:"+phone+"&body="+encodeURIComponent(msg);
+}
+
+/* LAST JOB */
+function loadLastJob(){
+
+  let j=JSON.parse(localStorage.getItem("lastJob"));
+  if(!j) return alert("No last job");
+
+  document.getElementById("name").value=j.name||"";
+  document.getElementById("phone").value=j.phone||"";
+  document.getElementById("pickup").value=j.pickup||"";
+  document.getElementById("drop").value=j.drop||"";
+  document.getElementById("passengers").value=j.passengers||"";
+  document.getElementById("date").value=j.date||"";
+  document.getElementById("time").value=j.timeInput||"";
+  document.getElementById("price").value=j.price||"";
+
+  setVehicle(j.vehicle||"None");
+  setTime(j.time||"None");
+  setAMPM(j.ampm||"None");
+  setPriceType(j.priceType||"None");
+
+  paymentArray=j.payment||[];
+
+  ["cabBtn","cardBtn","mptpBtn","cashBtn"].forEach(id=>{
+    document.getElementById(id).classList.remove("glow");
+  });
+
+  paymentArray.forEach(p=>{
+    if(p==="Cabcharge") cabBtn.classList.add("glow");
+    if(p==="Debit/Credit") cardBtn.classList.add("glow");
+    if(p==="MPTP") mptpBtn.classList.add("glow");
+    if(p==="Cash") cashBtn.classList.add("glow");
+  });
+
+  paymentSelected.innerText=paymentArray.join(", ")||"None";
+}
+
+</script>
+
+</body>
+</html>
